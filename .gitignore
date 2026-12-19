@@ -1,0 +1,29 @@
+# Local secrets & runtime data
+.env
+data/gema.db
+data/gema.db-journal
+data/gema.db-wal
+data/gema.db-shm
+data/uploads/
+data/vector_store/
+
+# Python / Virtualenv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Portable build output (distributed via GitHub Releases, not committed)
+dist/
+build/
+python/
+GEMA-Portable-Windows/
+GEMA-Portable-Windows.zip
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

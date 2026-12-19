@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEMA · Asistente Curricular Open-Source — FARGOZ</title>
+  <link rel="icon" type="image/svg+xml" href="/static/gema-icon.svg" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Clean White Sticky Navbar (matching reference header) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="/static/gema-icon.svg" alt="GEMA" class="brand-logo-img" />
+        </span>
+        <div>
+          <p class="brand-name">GEMA <span class="brand-tag">· FARGOZ</span></p>
+          <p class="brand-author">Gestión, Estructura y Metodología de Aprendizaje</p>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Cambiar modo Claro / Oscuro">
+          <span class="theme-toggle-track">
+            <span class="theme-icon-sun" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>
+                <line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/>
+                <line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/>
+                <line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/>
+              </svg>
+            </span>
+            <span class="theme-icon-moon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+            </span>
+            <span class="theme-toggle-thumb"></span>
+          </span>
+        </button>
+        <span class="status-pill" id="statusPill">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Verificando estado...</span>
+        </span>
+        <button class="btn btn-primary btn-sm" id="openKeyModalBtn" type="button">
+          Configuración Key
+          <span class="btn-arrow" aria-hidden="true">&#8594;</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="inicio">
+    <!-- 2-Column Editorial Hero + Integrated 4-Pillar Quick Bar (exact reference structure) -->
+    <section class="hero-shell">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <span class="hero-eyebrow">Proyecto Abierto · Uso Local · Citas Verificables</span>
+          <h1>
+            Diseña <span class="accent">Guías y Planeaciones</span> Curriculares con Precisión.
+          </h1>
+          <p class="lead">
+            Consulta tus PDFs curriculares directamente en tu computador, conserva literalmente los RAP y Criterios de Evaluación, y obtén borradores listos para Word.
+          </p>
+
+          <form id="searchForm" class="search-row">
+            <input
+              id="promptInput"
+              class="search-input"
+              type="text"
+              placeholder="Ej: Crea la guía GFPI-F-135 para establecer requisitos de la solución de software..."
+              required
+              minlength="3"
+            />
+            <button class="btn btn-primary" id="routeBtn" type="submit">
+              Analizar solicitud
+              <span class="btn-arrow" aria-hidden="true">&#8594;</span>
+            </button>
+          </form>
+
+          <div class="controls-row">
+            <label for="docFilter" class="filter-label">
+              1. Diseño Curricular (PDF):
+            </label>
+            <select id="docFilter" class="select-field flex-grow-sm">
+              <option value="">Todos los PDFs indexados</option>
+            </select>
+          </div>
+
+          <div class="controls-row controls-row-nested hidden" id="curricularCascadeRow">
+            <select id="competencySelect" class="select-field flex-grow-sm" aria-label="Seleccionar Competencia">
+              <option value="">2. Seleccionar Competencia (técnica o transversal)...</option>
+            </select>
+            <select id="rapSelect" class="select-field flex-grow-sm" aria-label="Seleccionar Resultado de Aprendizaje">
+              <option value="">3. Seleccionar Resultado de Aprendizaje (RAP)...</option>
+            </select>
+          </div>
+
+          <details class="details-box">
+            <summary>+ Contexto opcional del Proyecto Formativo y Autor (GFPI-F-135 V04)</summary>
+            <div class="controls-row controls-row-nested">
+              <input
+                id="projectNameInput"
+                class="text-field flex-grow-field"
+                type="text"
+                placeholder="Nombre del Proyecto Formativo (ej: Desarrollar aplicaciones de software...)"
+              />
+              <input
+                id="instructorNameInput"
+                class="text-field upload-code-field"
+                type="text"
+                placeholder="Nombre del Instructor"
+              />
+            </div>
+            <div class="controls-row controls-row-nested">
+              <select id="phaseSelect" class="select-field">
+                <option value="">Fase del proyecto (opcional)</option>
+                <option value="Análisis">Análisis</option>
+                <option value="Planeación">Planeación</option>
+                <option value="Ejecución">Ejecución</option>
+                <option value="Evaluación">Evaluación</option>
+              </select>
+              <input
+                id="projectActivityInput"
+                class="text-field flex-grow-field"
+                type="text"
+                placeholder="Actividad de Proyecto (ej: AP2 - Construir el componente de software...)"
+              />
+            </div>
+          </details>
+        </div>
+
+        <!-- Right Column: Isometric Floating Gem & Curricular Cards Visual (Emerald style) -->
+        <div class="hero-right" aria-hidden="true">
+          <div class="hero-visual-bg"></div>
+          <svg class="hero-iso-svg" viewBox="0 0 380 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Base isometric white platform -->
+            <polygon points="190,268 332,204 190,140 48,204" fill="#FFFFFF" stroke="#D1E2D9" stroke-width="1.5"/>
+            <polygon points="48,204 190,268 190,282 48,218" fill="#E6F2EC"/>
+            <polygon points="332,204 190,268 190,282 332,218" fill="#D4E8DE"/>
+
+            <!-- Second emerald-accent pedestal -->
+            <polygon points="190,236 276,196 190,156 104,196" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.4"/>
+            <polygon points="104,196 190,236 190,247 104,207" fill="#10B981"/>
+            <polygon points="276,196 190,236 190,247 276,207" fill="#047857"/>
+
+            <!-- Central Faceted Floating Emerald Gem -->
+            <g class="iso-gem" transform="translate(145, 72)">
+              <polygon points="24,10 66,10 84,36 45,98 6,36" fill="#10B981" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="24,10 66,10 58,36 32,36" fill="#A7F3D0"/>
+              <polygon points="6,36 32,36 45,98" fill="#059669"/>
+              <polygon points="32,36 58,36 45,98" fill="#047857"/>
+              <polygon points="58,36 84,36 45,98" fill="#34D399"/>
+              <line x1="6" y1="36" x2="84" y2="36" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.4"/>
+            </g>
+
+            <!-- Floating Card Top-Right: GFPI-F-135 -->
+            <g class="iso-card iso-card-1" transform="translate(242, 34)">
+              <rect width="112" height="58" rx="14" fill="#FFFFFF" stroke="#D1E2D9" stroke-width="1.4"/>
+              <rect x="12" y="13" width="24" height="24" rx="8" fill="#059669"/>
+              <path d="M20 25L23 28L29 22" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="44" y="25" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#111827">GFPI-F-135</text>
+              <text x="44" y="40" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="9" font-weight="600" fill="#059669">4 Momentos</text>
+            </g>
+
+            <!-- Floating Card Top-Left: Citas PDF -->
+            <g class="iso-card iso-card-2" transform="translate(26, 46)">
+              <rect width="108" height="54" rx="14" fill="#FFFFFF" stroke="#D1E2D9" stroke-width="1.4"/>
+              <circle cx="24" cy="27" r="11" fill="#ECFDF5" stroke="#A7F3D0"/>
+              <polygon points="24,20 28,27 24,34 20,27" fill="#059669"/>
+              <text x="42" y="25" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#111827">RAP Literal</text>
+              <text x="42" y="39" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="9" font-weight="600" fill="#6B7280">Doc + Página</text>
+            </g>
+
+            <!-- Floating Card Bottom-Left: SQLite FTS5 -->
+            <g class="iso-card iso-card-3" transform="translate(24, 152)">
+              <rect width="104" height="44" rx="12" fill="#064E3B"/>
+              <text x="14" y="20" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="9.5" font-weight="700" fill="#A7F3D0">100 % LOCAL</text>
+              <text x="14" y="34" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="10" font-weight="800" fill="#FFFFFF">SQLite + RAG</text>
+            </g>
+
+            <!-- Accent Emerald Orb (echoing reference sphere) -->
+            <circle class="iso-orb" cx="326" cy="240" r="22" fill="url(#emeraldOrb)"/>
+            <defs>
+              <radialGradient id="emeraldOrb" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#6EE7B7"/>
+                <stop offset="55%" stop-color="#059669"/>
+                <stop offset="100%" stop-color="#064E3B"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 4-Column Quick Action Strip aligned to the 4-stage SENA workflow -->
+      <div class="quick-pillars">
+        <button type="button" class="pillar-btn chip" data-prompt="Formular el Proyecto Formativo 2026 completo con las 8 secciones, fases, actividades, competencias y RAPs">
+          <span class="pillar-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+            </svg>
+          </span>
+          <span class="pillar-title">1. Proyecto Formativo (.xlsx)</span>
+          <span class="pillar-desc">8 secciones oficiales, fases, RAPs y presupuesto en Excel.</span>
+        </button>
+
+        <button type="button" class="pillar-btn chip" data-prompt="Construir matriz de Planeación Pedagógica GFPI-F-134 V04 con saberes de saber, saberes de proceso, criterios de evaluación, horas directas e independientes y evidencias">
+          <span class="pillar-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+            </svg>
+          </span>
+          <span class="pillar-title">2. Planeación GFPI-F-134 (.xlsx)</span>
+          <span class="pillar-desc">Matriz oficial de 16 columnas con saberes y horas en Excel.</span>
+        </button>
+
+        <button type="button" class="pillar-btn chip" data-prompt="Generar Guía de Aprendizaje GFPI-F-135 V04 completa con los 4 momentos pedagógicos, saberes, tabla de evaluación, glosario y bibliografía">
+          <span class="pillar-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+            </svg>
+          </span>
+          <span class="pillar-title">3. Guía GFPI-F-135 V04 (.docx)</span>
+          <span class="pillar-desc">8 secciones oficiales listas para abrir en Microsoft Word.</span>
+        </button>
+
+        <button type="button" class="pillar-btn chip" data-prompt="Crear rúbrica y lista de chequeo a partir de los criterios de evaluación literales y consultar saberes exactos del RAP">
+          <span class="pillar-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+          </span>
+          <span class="pillar-title">4. Rúbrica y Criterios (.docx)</span>
+          <span class="pillar-desc">Evaluación trazada directamente a criterios literales del PDF.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 2: Action Cards ("What We Do" style) -->
+    <section class="section-card hidden" id="intentSection">
+      <div class="section-kicker">Paso 2 · Acción recomendada</div>
+      <div class="section-header">
+        <div>
+          <h2>Elige qué deseas construir</h2>
+          <p id="intentSummary" class="intent-summary"></p>
+        </div>
+        <span class="badge badge-emerald" id="intentBadge"></span>
+      </div>
+      <div class="action-grid" id="actionGrid"></div>
+    </section>
+
+    <!-- Step 3: RAG Output + Word Copy + Citations + Feedback -->
+    <section class="section-card hidden" id="resultSection">
+      <div class="section-kicker">Resultado verificable</div>
+      <div class="section-header">
+        <div>
+          <h2 id="resultTitle">Resultado</h2>
+          <span id="resultMeta" class="result-meta"></span>
+        </div>
+        <div class="result-actions">
+          <button class="btn btn-primary btn-sm hidden" id="downloadDocxBtn" type="button">
+            Descargar Word (.docx)
+            <span class="btn-arrow" aria-hidden="true">&#8594;</span>
+          </button>
+          <button class="btn btn-primary btn-sm hidden" id="downloadXlsxBtn" type="button">
+            Descargar Excel (.xlsx)
+            <span class="btn-arrow" aria-hidden="true">&#8594;</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="copyWordBtn" type="button">Copiar tabla</button>
+          <button class="btn btn-secondary btn-sm" id="copyJsonBtn" type="button">Copiar JSON</button>
+        </div>
+      </div>
+
+      <div id="resultLoader" class="result-loader hidden">
+        <span class="spinner"></span>
+        <div class="loader-text-wrap">
+          <span>Recuperando bloque curricular (Competencia + RAP + Criterios) y redactando con citas...</span>
+          <div class="loader-shimmer-track"><div class="loader-shimmer-bar"></div></div>
+        </div>
+      </div>
+
+      <div id="resultContent" class="output-box"></div>
+
+      <div id="citationsWrapper" class="citations-wrapper hidden">
+        <div class="section-kicker">Trazabilidad anti-alucinación</div>
+        <h3 class="citations-title">
+          Citas verificables extraídas de tus PDFs
+        </h3>
+        <div id="citationsList" class="citations-list"></div>
+      </div>
+
+      <div id="feedbackBar" class="feedback-bar hidden">
+        <span class="feedback-label">¿Este borrador te resultó útil?</span>
+        <button class="btn btn-secondary btn-sm" id="rateUpBtn" type="button">Sí, útil</button>
+        <button class="btn btn-secondary btn-sm" id="rateDownBtn" type="button">Necesita ajustes</button>
+        <input id="feedbackNotes" class="text-field flex-grow-sm" type="text" placeholder="Nota opcional del docente..." />
+        <button class="btn btn-dark btn-sm" id="saveFeedbackBtn" type="button">Guardar nota</button>
+        <span id="feedbackStatus" class="status-msg-emerald"></span>
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace Cards (Library + Saved Drafts) -->
+    <div class="lower-grid reveal">
+      <section class="section-card" id="biblioteca">
+        <div class="section-kicker">Documentos locales</div>
+        <div class="section-header">
+          <h2>Biblioteca de PDFs</h2>
+          <span class="badge badge-emerald" id="docsCountBadge">0 PDFs</span>
+        </div>
+
+        <form id="uploadForm">
+          <div class="upload-stage" id="uploadStage">
+            <input id="pdfFileInput" type="file" accept=".pdf" class="hidden" />
+
+            <div class="travel-header">
+              <span class="travel-hint" id="travelHint">Arrastra tu PDF aquí o haz clic en la pista</span>
+              <span class="travel-percent" id="travelPercent">0%</span>
+            </div>
+
+            <div class="travel-track-wrap" id="travelDropzone" role="button" tabindex="0" aria-label="Seleccionar o arrastrar archivo PDF">
+              <div class="travel-track" id="travelTrack">
+                <div class="travel-fill" id="travelFill"></div>
+
+                <div class="travel-cloud" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 16l-4-4-4 4"/><path d="M12 12v9"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+                  </svg>
+                </div>
+
+                <span class="travel-placeholder" id="travelPlaceholder">Seleccionar Diseño Curricular (.pdf)</span>
+
+                <div class="travel-file-car" id="travelFileCar">
+                  <div class="travel-pdf-badge">
+                    <div class="travel-pdf-lines"></div>
+                    <span class="travel-pdf-tag">PDF</span>
+                  </div>
+                </div>
+
+                <div class="travel-done-check" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="travel-filename-bar hidden" id="travelFilename"></div>
+            </div>
+
+            <div class="upload-actions-row">
+              <button class="btn btn-primary btn-sm" id="uploadBtn" type="submit">
+                Subir e indexar PDF
+                <span class="btn-arrow" aria-hidden="true">&#8594;</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" id="resetUploadBtn" type="button">Cambiar archivo</button>
+            </div>
+            <div id="uploadStatus" class="upload-status-msg"></div>
+          </div>
+        </form>
+
+        <div id="docsList"></div>
+      </section>
+
+      <section class="section-card" id="borradores">
+        <div class="section-kicker">Historial en SQLite</div>
+        <div class="section-header">
+          <h2>Borradores guardados</h2>
+          <button class="btn btn-secondary btn-sm" id="refreshArtifactsBtn" type="button">Actualizar</button>
+        </div>
+        <div id="artifactsList"></div>
+      </section>
+    </div>
+
+    <!-- Emerald CTA Banner (exact reference "Let's build something great together" block) -->
+    <section class="cta-showcase hidden" id="noKeyBanner">
+      <div>
+        <h2>Activa la IA gratuita en tu equipo local.</h2>
+        <p>
+          Modo Local FTS5 activo: ya puedes buscar citas exactas en tus PDFs sin internet. Configura tu clave gratuita de Gemini (o Groq) en 1 minuto para redactar guías GFPI-F-135 y matrices GFPI-F-134 completas.
+        </p>
+      </div>
+      <button class="btn btn-white" id="bannerSetupBtn" type="button">
+        Configurar en 3 pasos
+        <span class="btn-arrow btn-arrow-emerald" aria-hidden="true">&#8594;</span>
+      </button>
+    </section>
+
+    <!-- Floating Bottom Metrics Strip (exact reference bottom white bar) -->
+    <section class="stats-strip reveal" aria-label="Resumen local de GEMA">
+      <div class="stat-item">
+        <div class="stat-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-value" id="statDocs">0</div>
+          <div class="stat-label">PDFs Indexados</div>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-value" id="statChunks">0</div>
+          <div class="stat-label">Fragmentos Auditables</div>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-value" id="statArtifacts">0</div>
+          <div class="stat-label">Borradores Guardados</div>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-value" id="statMode">Local</div>
+          <div class="stat-label">Motor Activo</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Open-Source Authorship Footer -->
+  <footer class="footer" id="autor">
+    <div>
+      <strong>GEMA</strong> — Proyecto Abierto de Carácter Público (Licencia MIT) ·
+      Autor: <strong>FARGOZ — Farley Gonzalez</strong>
+    </div>
+    <div>
+      100 % local en tu computador ·
+      <a href="https://github.com/FARGOZ/GEMA" target="_blank" rel="noopener noreferrer">github.com/FARGOZ/GEMA</a>
+    </div>
+  </footer>
+
+  <!-- Guided API Key Setup Modal -->
+  <div class="modal-backdrop" id="keyModal">
+    <div class="modal">
+      <div class="section-kicker">Configuración privada local</div>
+      <h2>Configurar API Key gratuita</h2>
+      <p class="modal-desc">
+        Tu clave se guarda únicamente en el archivo <code>.env</code> de tu computador. Nunca se sube a internet ni se almacena en la base de datos.
+      </p>
+
+      <div class="steps-list">
+        <strong>Cómo obtener tu clave gratuita de Gemini en 1 minuto:</strong>
+        <ol>
+          <li>
+            Haz clic aquí para abrir Google AI Studio con tu cuenta de Google:
+            <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" class="modal-link">
+              https://aistudio.google.com/api-keys
+            </a>
+          </li>
+          <li>Haz clic en <strong>"Create API key"</strong> (Crear clave de API) y copia el código generado.</li>
+          <li>Pégalo en el campo de abajo y presiona <strong>"Guardar en mi PC"</strong>. Opcionalmente puedes añadir una clave gratuita de <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="modal-link">Groq</a> como respaldo.</li>
+        </ol>
+      </div>
+
+      <form id="keyForm">
+        <div class="form-group">
+          <label for="geminiKeyInput">Gemini API Key (Principal + Embeddings)</label>
+          <input id="geminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="groqKeyInput">Groq API Key (Opcional — Respaldo automático)</label>
+          <input id="groqKeyInput" type="password" placeholder="gsk_..." autocomplete="off" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" id="closeKeyModalBtn" type="button">Cerrar</button>
+          <button class="btn btn-primary" id="saveKeyBtn" type="submit">
+            Guardar en mi PC
+            <span class="btn-arrow" aria-hidden="true">&#8594;</span>
+          </button>
+        </div>
+        <p id="keyFormMsg" class="modal-status-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sunrise / Nightfall Cinematic Sky Transition Overlay -->
+  <div id="skyTransition" class="sky-transition" aria-hidden="true">
+    <div class="sky-horizon-glow"></div>
+    <div class="sky-stars">
+      <span class="sky-star s1"></span>
+      <span class="sky-star s2"></span>
+      <span class="sky-star s3"></span>
+      <span class="sky-star s4"></span>
+      <span class="sky-star s5"></span>
+      <span class="sky-star s6"></span>
+    </div>
+    <div class="sky-orb-sun">
+      <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="16" fill="#FBBF24"/>
+        <circle cx="32" cy="32" r="24" fill="#FDE68A" fill-opacity="0.35"/>
+      </svg>
+    </div>
+    <div class="sky-orb-moon">
+      <svg width="50" height="50" viewBox="0 0 64 64" fill="none">
+        <path d="M44 37.5A18 18 0 1 1 26.5 14 14 14 0 0 0 44 37.5Z" fill="#E2E8F0"/>
+        <circle cx="32" cy="32" r="25" fill="#34D399" fill-opacity="0.16"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
